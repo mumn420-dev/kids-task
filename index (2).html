@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HeroTrack — Daily Missions for Kids</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFF4D9;
+    --paper-deep:#FFE9B8;
+    --card:#FFFFFF;
+    --ink:#1B2A4A;
+    --ink-soft:#5B6A8A;
+    --coral:#FF6B4A;
+    --coral-deep:#E5502F;
+    --mint:#20B383;
+    --mint-soft:#DCF7EC;
+    --grape:#7C5CFC;
+    --grape-soft:#EDE7FF;
+    --line: rgba(27,42,74,0.16);
+    --radius: 20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 8% 12%, rgba(255,107,74,0.10) 0, transparent 40%),
+      radial-gradient(circle at 92% 85%, rgba(124,92,252,0.12) 0, transparent 42%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Nunito',sans-serif;
+    min-height:100vh;
+    background-attachment:fixed;
+  }
+  h1,h2,h3, .display{font-family:'Fredoka',sans-serif; font-weight:600;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:var(--ink);
+    background-image: linear-gradient(180deg, #1B2A4A 0%, #223759 100%);
+    padding:18px 24px;
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    position:sticky; top:0; z-index:20;
+    box-shadow:0 4px 0 rgba(0,0,0,0.06);
+  }
+  .brand{display:flex; align-items:center; gap:10px; margin-right:auto;}
+  .brand .rocket{font-size:26px; filter:drop-shadow(0 2px 0 rgba(0,0,0,0.15));}
+  .brand-text{display:flex; flex-direction:column; line-height:1.05;}
+  .brand-text .name{color:#fff; font-size:19px; font-family:'Fredoka'; font-weight:700; letter-spacing:0.2px;}
+  .brand-text .tag{color:#9fb0d6; font-size:11px; font-family:'JetBrains Mono'; letter-spacing:0.5px;}
+
+  .child-form{display:flex; align-items:center; gap:8px;}
+  .child-form input{
+    background:#28395c; border:2px solid transparent; color:#fff;
+    padding:9px 14px; border-radius:999px; font-family:'Nunito'; font-weight:700;
+    width:170px; outline:none; font-size:14px;
+  }
+  .child-form input::placeholder{color:#8ea0c6;}
+  .child-form input:focus{border-color:var(--coral);}
+
+  .btn{
+    border:none; cursor:pointer; font-family:'Fredoka'; font-weight:600; font-size:14px;
+    padding:10px 18px; border-radius:999px; color:#fff; transition:transform .12s ease, box-shadow .12s ease;
+    box-shadow:0 3px 0 rgba(0,0,0,0.18);
+  }
+  .btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,0.18);}
+  .btn-coral{background:var(--coral);}
+  .btn-coral:hover{background:var(--coral-deep);}
+  .btn-grape{background:var(--grape);}
+  .btn-grape:hover{background:#6746e0;}
+  .btn-ghost{background:#fff; color:var(--grape); box-shadow:0 3px 0 rgba(0,0,0,0.08);}
+
+  /* ---------- Layout ---------- */
+  .view{display:none; padding:26px 24px 60px; max-width:1180px; margin:0 auto;}
+  .view.active{display:block;}
+
+  .empty-state{
+    text-align:center; padding:70px 20px; color:var(--ink-soft);
+  }
+  .empty-state .icon{font-size:44px; display:block; margin-bottom:10px;}
+  .empty-state h3{margin:0 0 6px; color:var(--ink);}
+  .empty-state p{max-width:380px; margin:0 auto; font-weight:600;}
+
+  /* ---------- Child card ---------- */
+  .child-grid{display:flex; flex-direction:column; gap:18px;}
+  .child-card{
+    background:var(--card); border-radius:var(--radius);
+    border:2px solid var(--line);
+    padding:20px; display:flex; gap:22px; flex-wrap:wrap;
+    position:relative; overflow:hidden;
+  }
+  .child-card::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--coral);
+  }
+
+  .profile-col{display:flex; flex-direction:column; align-items:center; gap:8px; width:120px; flex-shrink:0;}
+  .avatar{
+    width:56px; height:56px; border-radius:50%; background:var(--paper-deep);
+    display:flex; align-items:center; justify-content:center; font-size:26px;
+    border:2px dashed var(--coral); cursor:pointer; user-select:none;
+  }
+  .avatar-picker{display:none; flex-wrap:wrap; gap:4px; justify-content:center; max-width:120px; margin-top:2px;}
+  .avatar-picker.open{display:flex;}
+  .avatar-picker button{
+    border:none; background:var(--grape-soft); border-radius:8px; font-size:15px; padding:3px 5px; cursor:pointer;
+  }
+  .child-name{
+    font-family:'Fredoka'; font-weight:600; font-size:15px; text-align:center; cursor:pointer;
+    border-bottom:2px dotted var(--line); padding-bottom:2px;
+  }
+  .child-actions{display:flex; gap:6px; margin-top:2px;}
+  .pill-btn{
+    border:none; border-radius:999px; font-family:'Nunito'; font-weight:800; font-size:10.5px;
+    padding:5px 9px; cursor:pointer; letter-spacing:0.2px;
+  }
+  .pill-btn.remove{background:#FFE1DB; color:#C23A1F;}
+  .pill-btn.remove:hover{background:#FFC9BE;}
+
+  .missions-col{flex:1 1 260px; min-width:220px;}
+  .mission-input-row{display:flex; gap:6px; margin-bottom:10px;}
+  .mission-input-row input{
+    flex:1; padding:8px 12px; border-radius:10px; border:2px solid var(--line);
+    font-family:'Nunito'; font-weight:700; font-size:13.5px; outline:none;
+  }
+  .mission-input-row input:focus{border-color:var(--coral);}
+  .add-mission-btn{
+    background:var(--mint-soft); color:#0E7A54; border:none; border-radius:10px;
+    width:36px; font-size:16px; cursor:pointer; font-weight:800;
+  }
+  .add-mission-btn:hover{background:#c9f1e0;}
+
+  .mission-list{display:flex; flex-direction:column; gap:7px;}
+  .mission-row{display:flex; align-items:center; gap:6px;}
+  .mission-chip{
+    flex:1; text-align:left; border:2px solid var(--line); background:#F8FAFC;
+    border-radius:999px; padding:8px 14px; font-family:'Nunito'; font-weight:700; font-size:13.5px;
+    color:var(--ink); cursor:pointer; transition:all .12s ease;
+  }
+  .mission-chip:hover{border-color:var(--coral);}
+  .mission-chip.done{background:var(--mint); border-color:var(--mint); color:#fff;}
+  .mission-del{
+    border:none; background:#F1F0FF; color:#8578C9; border-radius:50%;
+    width:24px; height:24px; font-size:11px; font-weight:800; cursor:pointer; flex-shrink:0;
+  }
+  .mission-del:hover{background:#e1defc;}
+  .mission-hint{color:var(--ink-soft); font-size:12px; font-weight:700; font-style:italic;}
+
+  /* ---------- Metrics ---------- */
+  .metrics-col{display:flex; gap:22px; align-items:flex-start; flex-shrink:0;}
+  .daily-block{display:flex; flex-direction:column; align-items:center; gap:6px;}
+  .daily-block .lbl{font-size:10.5px; font-weight:800; color:var(--mint); text-transform:uppercase; letter-spacing:0.4px;}
+  .day-bars{display:flex; gap:4px; align-items:flex-end; height:64px;}
+  .day-col{display:flex; flex-direction:column; align-items:center; gap:4px; width:14px;}
+  .day-track{width:8px; height:56px; background:var(--paper-deep); border-radius:6px; display:flex; align-items:flex-end; overflow:hidden;}
+  .day-fill{width:100%; background:var(--mint); border-radius:6px 6px 0 0;}
+  .day-letter{font-size:9.5px; font-weight:700; color:var(--ink-soft);}
+  .day-letter.today{color:var(--mint); font-weight:800;}
+  .reset-day-btn{
+    margin-top:4px; border:none; background:#FFE9C7; color:#A45A0A; font-family:'Nunito'; font-weight:800;
+    font-size:10px; padding:5px 9px; border-radius:999px; cursor:pointer;
+  }
+  .reset-day-btn:hover{background:#ffdca4;}
+
+  .weekly-block{display:flex; flex-direction:column; align-items:center; gap:4px;}
+  .weekly-block .lbl{font-size:10.5px; font-weight:800; color:var(--grape); text-transform:uppercase; letter-spacing:0.4px;}
+  .stamp{position:relative; width:96px; height:96px; cursor:pointer;}
+  .stamp svg{transform:rotate(-90deg);}
+  .stamp-center{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; text-align:center; line-height:1.05;
+  }
+  .stamp-center .icon{font-size:15px;}
+  .stamp-center .txt{font-size:8px; font-weight:800; color:#fff; font-family:'Fredoka';}
+  .weekly-pct{font-size:11.5px; font-weight:800; color:var(--grape);}
+
+  /* ---------- Report view ---------- */
+  .report-header{display:flex; align-items:center; gap:14px; margin-bottom:20px;}
+  .report-header h2{margin:0; font-size:20px;}
+  .report-card{
+    background:var(--card); border-radius:var(--radius); border:2px solid var(--line);
+    padding:20px 22px; margin-bottom:16px;
+  }
+  .report-card h3{margin:0 0 12px; font-size:16px; display:flex; align-items:center; gap:6px;}
+  .month-bar-wrap{background:var(--paper); border-radius:12px; padding:12px 14px; margin-bottom:14px;}
+  .month-bar-track{height:14px; background:#fff; border-radius:999px; overflow:hidden; margin:6px 0; border:1px solid var(--line);}
+  .month-bar-fill{height:100%; background:linear-gradient(90deg, var(--mint), #33d69b); border-radius:999px;}
+  .month-label{font-size:11.5px; font-weight:800; color:var(--grape); text-transform:uppercase; letter-spacing:0.3px;}
+  .month-sub{font-size:12.5px; font-weight:700; color:var(--ink-soft);}
+  .week-row{display:flex; align-items:center; gap:10px; padding:5px 0; font-size:13px;}
+  .week-tag{font-family:'JetBrains Mono'; font-weight:700; color:#2980b9; width:110px; flex-shrink:0;}
+  .week-detail{font-weight:700; color:var(--ink);}
+  .week-title{font-size:12px; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.4px; margin:12px 0 6px;}
+
+  footer{text-align:center; padding:26px; color:var(--ink-soft); font-size:12px; font-weight:700;}
+
+  @media (max-width:640px){
+    .child-card{flex-direction:column;}
+    .metrics-col{width:100%; justify-content:space-around;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="rocket">🚀</span>
+    <div class="brand-text">
+      <span class="name">HeroTrack</span>
+      <span class="tag">DAILY MISSIONS FOR KIDS</span>
+    </div>
+  </div>
+  <form class="child-form" id="addChildForm">
+    <input id="childNameInput" type="text" placeholder="Child's name" autocomplete="off">
+    <button type="submit" class="btn btn-coral">✨ Register Hero</button>
+  </form>
+  <button class="btn btn-grape" id="reportToggleBtn">📊 Monthly Report</button>
+</div>
+
+<main id="dailyView" class="view active">
+  <div id="childGrid" class="child-grid"></div>
+  <div id="dailyEmpty" class="empty-state" style="display:none;">
+    <span class="icon">🦸</span>
+    <h3>No heroes registered yet</h3>
+    <p>Type a name above and hit "Register Hero" to start tracking daily missions.</p>
+  </div>
+</main>
+
+<main id="reportView" class="view">
+  <div class="report-header">
+    <button class="btn btn-ghost" id="backToDailyBtn">⬅️ Back to Missions</button>
+    <h2>📈 Monthly &amp; Weekly Progress</h2>
+  </div>
+  <div id="reportContent"></div>
+</main>
+
+<footer>Built with HeroTrack — data is saved right in this browser.</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const STORAGE_KEY = "herotrack_state_v1";
+  const DAY_LETTERS = ["M","T","W","T","F","S","S"];
+  const DAY_KEYS = ["mon","tue","wed","thu","fri","sat","sun"];
+  const AVATAR_CHOICES = ["⭐","🦸","🦸‍♀️","🐯","🦄","🐉","🚀","🌟","🐻","🦁","🐸","🦋"];
+
+  function uid(){ return Math.random().toString(36).slice(2,10); }
+
+  function getISOWeekKey(d){
+    const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = (date.getUTCDay() + 6) % 7; // Monday=0
+    date.setUTCDate(date.getUTCDate() - dayNum + 3);
+    const firstThursday = new Date(Date.UTC(date.getUTCFullYear(),0,4));
+    const week = 1 + Math.round(((date - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay()+6)%7)) / 7);
+    return `${date.getUTCFullYear()}-W${String(week).padStart(2,"0")}`;
+  }
+  function todayIdx(){ return (new Date().getDay() + 6) % 7; } // Monday=0
+
+  function defaultState(){
+    return { children: [], history: {}, lastWeekKey: getISOWeekKey(new Date()) };
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed);
+    }catch(e){ return defaultState(); }
+  }
+  function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  let state = loadState();
+
+  // ---------- Weekly reset / history ----------
+  function archiveChild(child, weekKey){
+    if(!state.history[child.name]) state.history[child.name] = { weeks: {} };
+    const completed = child.tasks.filter(t=>t.completed).length;
+    const total = child.tasks.length;
+    state.history[child.name].weeks[weekKey] = { completed, total };
+  }
+
+  function checkWeekReset(){
+    const current = getISOWeekKey(new Date());
+    if(current !== state.lastWeekKey){
+      state.children.forEach(c=>{
+        archiveChild(c, state.lastWeekKey);
+        c.tasks.forEach(t=> t.completed = false);
+        c.dailyProgress = {};
+      });
+      state.lastWeekKey = current;
+      saveState();
+      toast("🗓️ New week started! Missions reset — last week saved to Monthly Report.");
+      return true;
+    }
+    return false;
+  }
+
+  function toast(msg){
+    let el = document.getElementById("hero-toast");
+    if(!el){
+      el = document.createElement("div");
+      el.id = "hero-toast";
+      el.style.cssText = "position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1B2A4A;color:#fff;padding:12px 20px;border-radius:999px;font-family:Nunito;font-weight:700;font-size:13.5px;box-shadow:0 6px 18px rgba(0,0,0,0.25);z-index:999;max-width:90vw;text-align:center;";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = "1";
+    clearTimeout(el._t);
+    el._t = setTimeout(()=>{ el.style.transition="opacity .4s"; el.style.opacity="0"; }, 3800);
+  }
+
+  // ---------- Rendering ----------
+  const childGrid = document.getElementById("childGrid");
+  const dailyEmpty = document.getElementById("dailyEmpty");
+
+  function render(){
+    renderDaily();
+    if(document.getElementById("reportView").classList.contains("active")) renderReport();
+  }
+
+  function renderDaily(){
+    childGrid.innerHTML = "";
+    dailyEmpty.style.display = state.children.length ? "none" : "block";
+    state.children.forEach(child => childGrid.appendChild(buildChildCard(child)));
+  }
+
+  function stampSVG(pct){
+    const r = 42, c = 2*Math.PI*r;
+    const offset = c - (c * Math.min(pct,100) / 100);
+    return `
+      <svg width="96" height="96" viewBox="0 0 96 96">
+        <circle cx="48" cy="48" r="${r}" fill="none" stroke="#EAE6FF" stroke-width="9"/>
+        <circle cx="48" cy="48" r="${r}" fill="none" stroke="#7C5CFC" stroke-width="9"
+          stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}"/>
+      </svg>`;
+  }
+
+  function buildChildCard(child){
+    const card = document.createElement("div");
+    card.className = "child-card";
+
+    // ---- profile column ----
+    const profile = document.createElement("div");
+    profile.className = "profile-col";
+    profile.innerHTML = `
+      <div class="avatar" title="Click to change avatar">${child.avatar}</div>
+      <div class="avatar-picker"></div>
+      <div class="child-name" title="Double-click to rename">${escapeHtml(child.name)}</div>
+      <div class="child-actions"><button class="pill-btn remove">❌ Remove</button></div>
+    `;
+    const avatarEl = profile.querySelector(".avatar");
+    const pickerEl = profile.querySelector(".avatar-picker");
+    AVATAR_CHOICES.forEach(a=>{
+      const b = document.createElement("button");
+      b.textContent = a;
+      b.onclick = ()=>{ child.avatar = a; pickerEl.classList.remove("open"); saveState(); render(); };
+      pickerEl.appendChild(b);
+    });
+    avatarEl.onclick = ()=> pickerEl.classList.toggle("open");
+    profile.querySelector(".child-name").ondblclick = ()=>{
+      const nn = prompt("Update hero's name:", child.name);
+      if(nn && nn.trim()){
+        const old = child.name;
+        child.name = nn.trim();
+        if(state.history[old]){ state.history[child.name] = state.history[old]; delete state.history[old]; }
+        saveState(); render();
+      }
+    };
+    profile.querySelector(".remove").onclick = ()=>{
+      if(confirm(`Remove ${child.name}? This won't delete their saved monthly history.`)){
+        state.children = state.children.filter(c=>c.id!==child.id);
+        saveState(); render();
+      }
+    };
+
+    // ---- missions column ----
+    const missions = document.createElement("div");
+    missions.className = "missions-col";
+    const inputRow = document.createElement("div");
+    inputRow.className = "mission-input-row";
+    inputRow.innerHTML = `<input type="text" placeholder="Add a mission..."><button class="add-mission-btn">➕</button>`;
+    const list = document.createElement("div");
+    list.className = "mission-list";
+    if(!child.tasks.length){
+      const hint = document.createElement("div");
+      hint.className = "mission-hint";
+      hint.textContent = "No missions yet — add the first one!";
+      list.appendChild(hint);
+    }
+    child.tasks.forEach(task => list.appendChild(buildTaskRow(child, task)));
+
+    const doAdd = ()=>{
+      checkWeekReset();
+      const input = inputRow.querySelector("input");
+      const val = input.value.trim();
+      if(!val) return;
+      child.tasks.push({ id: uid(), name: val, completed: false });
+      input.value = "";
+      saveState(); render();
+    };
+    inputRow.querySelector("input").addEventListener("keydown", e=>{ if(e.key==="Enter") doAdd(); });
+    inputRow.querySelector(".add-mission-btn").onclick = doAdd;
+
+    missions.appendChild(inputRow);
+    missions.appendChild(list);
+
+    // ---- metrics column ----
+    const metrics = document.createElement("div");
+    metrics.className = "metrics-col";
+
+    const completed = child.tasks.filter(t=>t.completed).length;
+    const total = child.tasks.length;
+    const todayPct = total ? Math.round((completed/total)*100) : 0;
+    const weeklyPct = total ? Math.min(Math.round((completed/Math.max(total,5))*100),100) : 0;
+    if(!child.dailyProgress) child.dailyProgress = {};
+    child.dailyProgress[DAY_KEYS[todayIdx()]] = todayPct;
+
+    const dailyBlock = document.createElement("div");
+    dailyBlock.className = "daily-block";
+    const barsHtml = DAY_KEYS.map((k,i)=>{
+      const val = child.dailyProgress[k] || 0;
+      const isToday = i === todayIdx();
+      return `<div class="day-col">
+        <div class="day-track"><div class="day-fill" style="height:${val}%;"></div></div>
+        <div class="day-letter ${isToday?'today':''}">${DAY_LETTERS[i]}</div>
+      </div>`;
+    }).join("");
+    dailyBlock.innerHTML = `<div class="lbl">Daily</div><div class="day-bars">${barsHtml}</div>`;
+    const resetDayBtn = document.createElement("button");
+    resetDayBtn.className = "reset-day-btn";
+    resetDayBtn.textContent = "🔄 Reset Day";
+    resetDayBtn.onclick = ()=>{
+      child.tasks.forEach(t=> t.completed=false);
+      saveState(); render();
+    };
+    dailyBlock.appendChild(resetDayBtn);
+
+    const weeklyBlock = document.createElement("div");
+    weeklyBlock.className = "weekly-block";
+    weeklyBlock.innerHTML = `
+      <div class="lbl">Weekly Target</div>
+      <div class="stamp" title="Click to reset the week">
+        ${stampSVG(weeklyPct)}
+        <div class="stamp-center"><span class="icon">🗓️</span><span class="txt">Reset</span></div>
+      </div>
+      <div class="weekly-pct">${weeklyPct}% (Weekly)</div>
+    `;
+    weeklyBlock.querySelector(".stamp").onclick = ()=>{
+      if(confirm(`Reset all of ${child.name}'s missions for this week?`)){
+        child.tasks.forEach(t=> t.completed=false);
+        child.dailyProgress = {};
+        saveState(); render();
+      }
+    };
+
+    metrics.appendChild(dailyBlock);
+    metrics.appendChild(weeklyBlock);
+
+    card.appendChild(profile);
+    card.appendChild(missions);
+    card.appendChild(metrics);
+
+    // live snapshot into history (mirrors original app behaviour)
+    archiveChild(child, getISOWeekKey(new Date()));
+
+    return card;
+  }
+
+  function buildTaskRow(child, task){
+    const row = document.createElement("div");
+    row.className = "mission-row";
+    const chip = document.createElement("button");
+    chip.className = "mission-chip" + (task.completed ? " done" : "");
+    chip.textContent = (task.completed ? "✅ " : "📌 ") + task.name;
+    chip.onclick = ()=>{
+      checkWeekReset();
+      task.completed = !task.completed;
+      saveState(); render();
+    };
+    chip.ondblclick = ()=>{
+      const nn = prompt("Update mission name:", task.name);
+      if(nn && nn.trim()){ task.name = nn.trim(); saveState(); render(); }
+    };
+    const del = document.createElement("button");
+    del.className = "mission-del";
+    del.textContent = "✕";
+    del.onclick = ()=>{
+      child.tasks = child.tasks.filter(t=>t.id!==task.id);
+      saveState(); render();
+    };
+    row.appendChild(chip);
+    row.appendChild(del);
+    return row;
+  }
+
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  }
+
+  // ---------- Report view ----------
+  const reportContent = document.getElementById("reportContent");
+  function renderReport(){
+    reportContent.innerHTML = "";
+    const names = new Set([...state.children.map(c=>c.name), ...Object.keys(state.history)]);
+    if(!names.size){
+      reportContent.innerHTML = `<div class="empty-state"><span class="icon">📈</span><h3>No data yet</h3><p>Register heroes and complete missions to build monthly reports!</p></div>`;
+      return;
+    }
+    state.children.forEach(child=>{
+      const weeks = (state.history[child.name] && state.history[child.name].weeks) || {};
+      const totalCompleted = Object.values(weeks).reduce((s,w)=>s+w.completed,0);
+      const totalPossible = Object.values(weeks).reduce((s,w)=>s+w.total,0);
+      const monthlyPct = totalPossible ? Math.round((totalCompleted/totalPossible)*100) : 0;
+
+      const card = document.createElement("div");
+      card.className = "report-card";
+      let weeksHtml = "";
+      const sortedWeeks = Object.entries(weeks).sort((a,b)=> b[0].localeCompare(a[0])).slice(0,4);
+      if(sortedWeeks.length){
+        weeksHtml = `<div class="week-title">Weekly Breakdown</div>` + sortedWeeks.map(([wk,d])=>{
+          const pct = d.total ? Math.round((d.completed/d.total)*100) : 0;
+          return `<div class="week-row"><span class="week-tag">• ${wk}</span><span class="week-detail">${pct}% (${d.completed}/${d.total} missions)</span></div>`;
+        }).join("");
+      }
+      card.innerHTML = `
+        <h3>⭐ ${escapeHtml(child.name)}</h3>
+        <div class="month-bar-wrap">
+          <div class="month-label">Overall Monthly Performance</div>
+          <div class="month-bar-track"><div class="month-bar-fill" style="width:${monthlyPct}%;"></div></div>
+          <div class="month-sub">${monthlyPct}% completion (${totalCompleted} missions finished)</div>
+        </div>
+        ${weeksHtml}
+      `;
+      reportContent.appendChild(card);
+    });
+  }
+
+  // ---------- View switching ----------
+  const dailyView = document.getElementById("dailyView");
+  const reportView = document.getElementById("reportView");
+  document.getElementById("reportToggleBtn").onclick = ()=>{
+    dailyView.classList.remove("active");
+    reportView.classList.add("active");
+    renderReport();
+  };
+  document.getElementById("backToDailyBtn").onclick = ()=>{
+    reportView.classList.remove("active");
+    dailyView.classList.add("active");
+  };
+
+  // ---------- Add child ----------
+  document.getElementById("addChildForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    checkWeekReset();
+    const input = document.getElementById("childNameInput");
+    const name = input.value.trim();
+    if(!name){ toast("⚠️ Please enter a child's name!"); return; }
+    state.children.push({ id: uid(), name, avatar:"⭐", tasks: [], dailyProgress:{} });
+    input.value = "";
+    saveState(); render();
+  });
+
+  // ---------- Init ----------
+  checkWeekReset();
+  render();
+  setInterval(()=>{ if(checkWeekReset()) render(); }, 60*1000);
+})();
+</script>
+</body>
+</html>
